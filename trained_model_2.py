@@ -1,13 +1,6 @@
 import pandas as pd
 df = pd.read_csv(r"C:\Users\dell\Downloads\email_classification_dataset.csv")
 
-# %%
-df['text'][0]
-
-# %%
-df.head()
-
-# %%
 from sklearn.preprocessing import LabelEncoder
 label_encoder = LabelEncoder()
 df['target'] = label_encoder.fit_transform(df['target'])
@@ -16,16 +9,6 @@ import pickle
 with open("label_encoder.pkl", "wb") as f:
     pickle.dump(label_encoder, f)
 
-# %%
-df.head()
-
-# %%
-df = df.drop_duplicates(keep='first')
-
-# %%
-df['text'].isnull().sum()
-
-# %%
 import nltk
 nltk.download('punkt')
 nltk.download('stopwords')
@@ -60,28 +43,8 @@ def transform_text(text):
         y.append(ps.stem(i))
 
     return " ".join(y)
-
-# %%
-transform_text("i am a 19 year old boy #7645 898 for you")
-
-# %%
+    
 df['text'] = df['text'].apply(transform_text)
-
-# %%
-df.head()
-
-# %%
-from wordcloud import WordCloud
-import matplotlib.pyplot as plt
-
-wc = WordCloud(width=500, height=500, min_font_size=10, background_color='black')
-spam_wc = wc.generate(df[df['target']==1]['text'].str.cat(sep=" "))
-
-plt.figure(figsize=(10,10))
-plt.imshow(spam_wc)
-plt.axis("off")
-plt.show()
-
 # %%
 from sklearn.feature_extraction.text import TfidfVectorizer
 
@@ -129,20 +92,3 @@ print(classification_report(y_test, y_pred))
 # %%
 with open("model.pkl", "wb") as file:
     pickle.dump(model, file)
-
-# %%
-spam = df[df['target']==1].iloc[8]['text']
-
-email_vector = vectorizer.transform([spam])
-
-print("transformed", spam)
-
-prediction = model.predict(email_vector)[0]
-predicted_label = label_encoder.inverse_transform([prediction])[0]
-
-print(prediction)
-print("Predicted label:", predicted_label)
-print(model.predict_proba(email_vector))
-
-# %%
-print(label_encoder.classes_)
